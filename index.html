@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDS II 2027 — Study Command Centre</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f32;--panel2:#192941;--ink:#eef4ff;--muted:#9fb0c8;--gold:#f4c56a;--line:#2b3c55;--green:#62d6a2;--red:#ff7b7b;--blue:#7eb6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#111c2d 55%,#0b1220);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}header{padding:30px max(20px,calc((100vw - 1150px)/2));background:linear-gradient(110deg,#152842,#1a2941);border-bottom:1px solid var(--line)}h1{font-size:clamp(25px,4vw,38px);margin:0;color:var(--gold)}header p{color:var(--muted);margin:6px 0 0}.wrap{max-width:1150px;margin:auto;padding:22px 18px 60px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.nav button,.btn{border:1px solid var(--line);background:#1a2a42;color:var(--ink);padding:9px 13px;border-radius:10px;cursor:pointer}.nav button.active,.btn.primary{background:var(--gold);color:#182235;border-color:var(--gold);font-weight:700}.tab{display:none}.tab.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:14px}.card h2,.card h3{margin:0 0 10px}.muted{color:var(--muted)}.stat{font-size:26px;color:var(--gold);font-weight:750}.bar{height:9px;background:#26364d;border-radius:20px;overflow:hidden;margin:7px 0 13px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#dba84b,#f4d58e);width:0}.topic{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #24344a}.topic:last-child{border:0}.topic input{margin-top:5px;accent-color:var(--gold)}.topic label{flex:1}.tag{font-size:11px;color:var(--gold);border:1px solid #806b42;border-radius:20px;padding:2px 7px;white-space:nowrap}.section-title{margin:22px 0 10px;color:var(--gold)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{margin:3px 0}select,input[type=text]{background:#0e1929;color:var(--ink);border:1px solid var(--line);padding:9px;border-radius:8px}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:650}.q{padding:12px 0;border-bottom:1px solid var(--line)}.q p{margin:0 0 7px}.opt{display:block;padding:5px 0;color:#d9e4f5}.opt input{accent-color:var(--gold);margin-right:8px}.result{padding:12px;border-radius:10px;background:#102b28;border:1px solid #28624e;margin-top:12px}.bad{background:#321b25;border-color:#74384b}.small{font-size:12px}.pill{display:inline-block;border:1px solid var(--line);padding:3px 8px;border-radius:20px;color:var(--muted);font-size:12px}a{color:#9cc8ff}textarea{width:100%;min-height:100px;background:#0e1929;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}footer{color:var(--muted);font-size:12px;margin-top:30px}
+
+/* Subtle defence-inspired interface */
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(126,182,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(126,182,255,.12) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+header{position:relative;overflow:hidden}header:after{content:"";position:absolute;right:5%;top:-75px;width:230px;height:230px;border:1px solid rgba(244,197,106,.22);border-radius:50%;box-shadow:0 0 0 22px rgba(244,197,106,.035),0 0 0 46px rgba(244,197,106,.025);pointer-events:none}
+.nav button{transition:transform .18s ease,border-color .18s ease,background .18s ease}.nav button:hover,.btn:hover{transform:translateY(-2px);border-color:var(--gold)}
+.card{transition:border-color .2s ease,transform .2s ease}.card:hover{border-color:#425875}
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.radar{width:76px;height:76px;border-radius:50%;border:1px solid #5b6c78;position:relative;overflow:hidden;background:radial-gradient(circle,rgba(98,214,162,.14) 0 2px,transparent 3px),repeating-radial-gradient(circle,transparent 0 12px,rgba(126,182,255,.2) 13px 14px);flex:none}
+.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 78%,rgba(98,214,162,.35) 100%);animation:scan 4s linear infinite;border-radius:50%}
+.radar:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;background:var(--green);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--green)}
+@keyframes scan{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(98,214,162,.06),0 0 20px rgba(98,214,162,.25)}}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.7s infinite}
+.interview-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px}
+.video-frame{background:#050b14;border:1px solid #34475f;border-radius:13px;min-height:220px;display:grid;place-items:center;overflow:hidden;position:relative}
+.video-frame video{width:100%;height:100%;max-height:340px;object-fit:cover}
+.video-label{position:absolute;left:10px;bottom:10px;background:#07111dcc;padding:5px 8px;border-radius:7px;font-size:11px;color:#d9e7f6}
+.question-box{background:linear-gradient(135deg,#172941,#101b2c);border:1px solid #3b506b;border-radius:13px;padding:18px}
+.question-box h3{font-size:20px;line-height:1.35;color:#f5d28d}
+.statusline{font-size:12px;color:var(--muted);min-height:20px}
+.meter{height:6px;background:#26364d;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
+@media(max-width:760px){.interview-grid{grid-template-columns:1fr}header:after{right:-100px;opacity:.5}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><h1>CDS II 2027 · Study Command Centre</h1><p>Plan • Track the syllabus • Practise timed tests • Review mistakes</p></header>
+<div class="wrap">
+<div class="nav">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="syllabus">Subject-wise syllabus</button><button data-tab="tests">Mock tests</button><button data-tab="week">Weekly plan</button><button data-tab="notes">Revision & notes</button><button data-tab="resources">Free resources</button><button data-tab="interviewer">AI-style interviewer</button>
+</div>
+<section id="home" class="tab active">
+<div class="grid">
+<div class="card"><div class="muted">Overall syllabus completion</div><div class="stat" id="overall">0%</div><div class="bar"><span id="overallbar"></span></div><div class="small muted">Tick topics as you complete them. Progress is saved in this browser.</div></div>
+<div class="card"><div class="muted">English</div><div class="stat" id="engstat">0%</div><div class="bar"><span id="engbar"></span></div><div class="muted small">Grammar · vocabulary · comprehension</div></div>
+<div class="card"><div class="muted">General Knowledge</div><div class="stat" id="gkstat">0%</div><div class="bar"><span id="gkbar"></span></div><div class="muted small">History · geography · polity · science · current affairs</div></div>
+<div class="card"><div class="muted">Elementary Mathematics</div><div class="stat" id="mathstat">0%</div><div class="bar"><span id="mathbar"></span></div><div class="muted small">Arithmetic · algebra · geometry · trigonometry · statistics</div></div>
+</div>
+<div class="grid">
+<div class="card"><h2>Today's 3-hour target</h2><p>45 min English · 60 min GK · 60 min Maths · 15 min revision</p><ul><li>Learn one small concept, then solve questions.</li><li>Record every wrong answer in the error log.</li><li>Finish with 10 minutes of recall without notes.</li></ul><button class="btn primary" onclick="showTab('syllabus')">Start syllabus tracker</button></div>
+<div class="card"><h2>Test room</h2><p>Practise subject-wise or take a mixed mini mock. The scoring uses <b>+1 correct, −⅓ incorrect, 0 unattempted</b> as a practice convention.</p><button class="btn primary" onclick="showTab('tests')">Open mock tests</button><p class="small muted">These are original practice questions, not official UPSC questions.</p></div>
+</div>
+<div class="card"><h2>Important exam structure</h2><p><b>IMA / INA / AFA:</b> English 100 + General Knowledge 100 + Elementary Mathematics 100.</p><p><b>OTA:</b> English 100 + General Knowledge 100; no Mathematics paper.</p><p class="small muted">Confirm the final pattern, eligibility and syllabus from the official CDS II 2027 notification when UPSC publishes it.</p></div>
+</section>
+<section id="syllabus" class="tab">
+<div class="card"><h2>Subject-wise topic tracker</h2><p class="muted">Tick a topic only after learning the concept and solving practice questions. Expand subtopics for a suggested checklist.</p><div class="row"><span class="pill" id="topiccount">0 / 0 completed</span><button class="btn" onclick="clearTopics()">Reset topic ticks</button></div></div>
+<div id="syllabusArea"></div>
+</section>
+<section id="tests" class="tab">
+<div class="card"><h2>Mock test centre</h2><p>Choose a practice set. Select one answer for each question and submit to see marks, correct answers and explanations.</p>
+<div class="row"><label for="testSelect">Test:</label><select id="testSelect"><option value="mixed">Mixed mini mock · 30 questions</option><option value="english">English practice · 10 questions</option><option value="gk">GK practice · 10 questions</option><option value="maths">Maths practice · 10 questions</option></select><button class="btn primary" onclick="startTest()">Start / restart test</button><span class="pill">Practice mode · no timer</span></div>
+<div id="quizArea" class="muted" style="margin-top:14px">Choose a test and press Start.</div></div>
+<div class="card"><h3>How to use mock tests</h3><ol><li>Attempt without notes and avoid random guessing.</li><li>Submit, then read every explanation—including correct answers.</li><li>Write weak topics in Revision & notes.</li><li>Repeat the same test after 5–7 days and compare your score.</li></ol></div>
+</section>
+<section id="week" class="tab">
+<div class="card"><h2>Weekly study timetable</h2><p class="muted">A repeatable 3-hour daily cycle. Adjust around college classes, but keep the weekly test and review.</p>
+<table style="width:100%;border-collapse:collapse"><tr><th align="left">Day</th><th align="left">English · 45m</th><th align="left">GK · 60m</th><th align="left">Maths · 60m</th><th align="left">15m</th></tr>
+<tr><td>Mon</td><td>Parts of speech, articles</td><td>Ancient & medieval history</td><td>Number system, HCF/LCM</td><td>Recall</td></tr>
+<tr><td>Tue</td><td>Vocabulary, synonyms</td><td>Modern history, freedom movement</td><td>Percentages, ratio</td><td>Error log</td></tr>
+<tr><td>Wed</td><td>Spotting errors</td><td>Physical geography</td><td>Profit-loss, interest</td><td>Flashcards</td></tr>
+<tr><td>Thu</td><td>Comprehension</td><td>Indian polity</td><td>Time-work, speed-distance</td><td>Recall</td></tr>
+<tr><td>Fri</td><td>Sentence arrangement</td><td>Physics, chemistry, biology</td><td>Algebra, equations</td><td>Error log</td></tr>
+<tr><td>Sat</td><td>Mixed English practice</td><td>Economy, environment, current affairs</td><td>Geometry, mensuration, trig</td><td>Formula review</td></tr>
+<tr><td>Sun</td><td colspan="3">One timed sectional test or mixed mock + detailed analysis</td><td>Plan next week</td></tr></table></div>
+<div class="card"><h3>Weekly mission checklist</h3><div id="weeklyChecks"></div></div>
+</section>
+<section id="notes" class="tab">
+<div class="card"><h2>Daily notes & error log</h2><p class="muted">Saved locally in this browser. Use the export button to back up your notes.</p><label>Date <input type="text" id="noteDate" readonly></label><textarea id="notesText" placeholder="Today's learning, questions attempted, doubts, formulas to revise..."></textarea><div class="row"><button class="btn primary" onclick="saveNotes()">Save notes</button><button class="btn" onclick="exportBackup()">Export backup (.json)</button></div><p id="noteStatus" class="small muted"></p></div>
+<div class="card"><h3>Error log template</h3><textarea id="errorText" placeholder="Topic | My mistake | Correct concept | Revisit date"></textarea><button class="btn primary" onclick="saveErrors()">Save error log</button></div>
+</section>
+<section id="resources" class="tab">
+<div class="card"><h2>Free preparation resources</h2><ul>
+<li><a href="https://upsc.gov.in/examinations/previous-question-papers" target="_blank" rel="noopener">UPSC previous question papers</a> — download CDS papers and practise in exam conditions.</li>
+<li><a href="https://upsc.gov.in/examinations/active-examinations" target="_blank" rel="noopener">UPSC examinations</a> — notifications and official updates.</li>
+<li><a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">NCERT textbooks</a> — foundation for history, geography, science and maths.</li>
+<li><a href="https://epathshala.nic.in/" target="_blank" rel="noopener">ePathshala</a> — free NCERT learning material.</li>
+<li><a href="https://www.pib.gov.in/" target="_blank" rel="noopener">Press Information Bureau</a> — government updates and current affairs.</li>
+<li><a href="https://www.indiabudget.gov.in/" target="_blank" rel="noopener">Union Budget</a> — economy and government priorities.</li>
+<li><a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener">British Council LearnEnglish</a> — grammar, vocabulary and reading.</li>
+</ul><p class="small muted">For current affairs, maintain concise monthly notes and revise them. Avoid collecting too many sources.</p></div>
+</section>
+
+<section id="interviewer" class="tab">
+<div class="card">
+  <div class="hud"><div class="radar"></div><div><div style="color:var(--gold);font-weight:750;font-size:16px">SSB INTERVIEW SIMULATOR</div><div>PERSONALITY · COMMUNICATION · SELF-AWARENESS</div><div style="margin-top:5px"><span class="live-dot"></span>LOCAL PRACTICE SESSION</div></div></div>
+  <p class="muted">Practise speaking clearly under interview-style conditions. Your camera preview and speech recognition run through browser permissions. This is a local practice simulator—not a real AI officer, official SSB assessment, or psychological evaluation.</p>
+</div>
+<div class="interview-grid">
+  <div class="card">
+    <h2>Interview room</h2>
+    <div class="video-frame" id="videoFrame"><div class="muted" style="text-align:center;padding:20px"><div style="font-size:32px">◉</div>Camera preview is off<br><span class="small">Enable camera when you're ready</span></div><video id="camPreview" autoplay muted playsinline style="display:none"></video><div class="video-label">CANDIDATE CAMERA · LOCAL PREVIEW</div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="cameraBtn" onclick="toggleCamera()">Enable camera</button><button class="btn" id="micBtn" onclick="toggleMic()">Enable microphone</button><button class="btn" onclick="stopDevices()">Stop devices</button></div>
+    <div class="statusline" id="deviceStatus" aria-live="polite">Camera and microphone are off.</div>
+    <div class="card" style="margin:14px 0 0;background:#0e1929">
+      <div class="row" style="justify-content:space-between"><b>Speech capture</b><span class="pill" id="speechState">Not listening</span></div>
+      <p class="small muted">When supported by your browser, your spoken answer appears below. You can also type it manually.</p>
+      <textarea id="answerText" placeholder="Your answer will appear here. You can edit it or type your response..." style="min-height:115px"></textarea>
+      <div class="row"><button class="btn primary" id="listenBtn" onclick="toggleListening()">Start speaking</button><button class="btn" onclick="clearAnswer()">Clear answer</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Interviewer desk</h2>
+    <div class="row"><label for="interviewMode">Practice type</label><select id="interviewMode"><option value="personal">Personal interview</option><option value="ssb">SSB / officer-like qualities</option><option value="situational">Situational judgement</option><option value="rapid">Rapid fire</option><option value="full">Full SSB-style interview</option></select></div>
+    <div class="question-box" style="margin-top:12px">
+      <div class="small muted" id="questionCount">QUESTION 1</div>
+      <h3 id="interviewQuestion">Tell me about yourself, including your education, interests and one experience that shaped you.</h3>
+      <div class="small muted">Take a moment to structure your thoughts, then answer naturally.</div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" onclick="nextInterviewQuestion()">Next question →</button><button class="btn" onclick="repeatQuestion()">Read question</button></div>
+    <div class="card" style="background:#0e1929;margin:14px 0 0">
+      <b>Answer review coach</b>
+      <p class="small muted">This checks answer length and a few communication cues. It does not judge your personality, facial expressions or suitability.</p>
+      <button class="btn primary" onclick="reviewAnswer()">Review my answer</button>
+      <div id="coachFeedback" class="statusline" style="margin-top:10px">Your feedback will appear here.</div>
+    </div>
+  </div>
+</div>
+<div class="card" id="adaptivePanel">
+  <div class="row" style="justify-content:space-between;align-items:center">
+    <div><h2 style="margin-bottom:2px">Adaptive interview session</h2><div class="small muted">A structured SSB-style practice flow with follow-up probes and challenge questions.</div></div>
+    <span class="pill" id="sessionPhase">SESSION NOT STARTED</span>
+  </div>
+  <div class="meter" style="margin:12px 0"><span id="sessionProgress"></span></div>
+  <div class="row">
+    <button class="btn primary" onclick="beginFullSession()">Begin full practice interview</button>
+    <button class="btn" onclick="submitAdaptiveAnswer()">Submit answer & get follow-up</button>
+    <button class="btn" onclick="skipAdaptiveQuestion()">Skip question</button>
+    <button class="btn" onclick="finishAdaptiveSession()">Finish session</button>
+  </div>
+  <div class="statusline" id="adaptivePrompt" style="margin-top:10px">Start the full session to move through personal background, motivation, academics, leadership, situations, awareness and reflection.</div>
+  <div class="card" style="background:#0e1929;margin:12px 0 0">
+    <b>Interview transcript</b>
+    <div id="interviewTranscript" class="small muted" style="max-height:260px;overflow:auto;margin-top:8px">Your questions, answers and follow-ups will appear here during the session.</div>
+    <div class="row" style="margin-top:10px"><button class="btn" onclick="copyInterviewPrompt()">Copy session for deeper ChatGPT review</button><button class="btn" onclick="clearInterviewSession()">Clear transcript</button></div>
+  </div>
+  <p class="small muted">This is an adaptive, offline interviewer simulator—not a connected generative AI model. It selects follow-ups from your answer's content and structure. For truly open-ended AI dialogue, copy the transcript into ChatGPT and continue the interview there.</p>
+</div>
+<div class="card">
+  <h3>Privacy & browser permissions</h3>
+  <ul class="small muted">
+    <li>Camera preview stays in this page; this file does not upload or save video.</li>
+    <li>Speech-to-text depends on browser support. Some browsers may process recognition through their own online speech service.</li>
+    <li>Allow camera/microphone only if comfortable. You can stop both at any time or practise by typing.</li>
+    <li>Use this as practice alongside genuine SSB preparation; it cannot replace an assessor or official selection process.</li>
+  </ul>
+</div>
+</section>
+
+<footer>Independent study aid, not an official UPSC product. Check the CDS II 2027 notification for the authoritative syllabus, scheme, dates and eligibility. Your progress and notes stay in this browser; clearing browser data may erase them.</footer>
+</div>
+<script>
+const syllabus={
+"English":[
+["Grammar foundations",["Parts of speech","Nouns, pronouns, adjectives and adverbs","Articles and determiners","Tenses and subject–verb agreement","Prepositions and conjunctions","Active and passive voice","Direct and indirect speech","Modals and conditional sentences"]],
+["Vocabulary",["Synonyms and antonyms","Word usage and commonly confused words","Idioms and phrases","One-word substitution","Phrasal verbs","Spelling and vocabulary in context"]],
+["Sentence skills",["Spotting errors","Sentence improvement and correction","Sentence completion","Ordering of sentences / jumbled sentences","Choosing appropriate words"]],
+["Reading",["Reading comprehension","Inference, tone and central idea","Cloze tests and contextual vocabulary"]]
+],
+"General Knowledge":[
+["History",["Ancient India: Indus Valley, Vedic age, Buddhism and Jainism","Maurya and Gupta periods","Medieval India: Delhi Sultanate and Mughals","Bhakti and Sufi movements","European arrival and British expansion","1857 revolt and its causes","National movement: moderates, extremists and revolutionaries","Gandhian era, constitutional developments and independence"]],
+["Geography",["Earth, latitude-longitude and time","Interior of Earth, rocks, earthquakes and volcanoes","Atmosphere, winds, rainfall and climate","Oceans, currents and tides","Indian physiography: Himalayas, plains, plateau and coasts","Indian rivers, dams, soils and natural vegetation","Agriculture, minerals, industries and transport","World geography: continents, countries and major physical features"]],
+["Indian Polity",["Constitutional history and making of the Constitution","Preamble and salient features","Fundamental Rights, Duties and Directive Principles","President, Vice-President, Prime Minister and Council of Ministers","Parliament and legislative process","Supreme Court, High Courts and judicial review","Federalism, Governor and state legislature","Local government: Panchayati Raj and municipalities","Constitutional bodies, elections and emergency provisions"]],
+["General Science",["Physics: motion, force, work, energy and gravitation","Physics: heat, light, sound, electricity and magnetism","Chemistry: atoms, molecules, elements and compounds","Chemistry: acids, bases, salts, metals and non-metals","Chemistry: everyday chemistry and basic reactions","Biology: cell, tissues and human body systems","Biology: nutrition, diseases, immunity and health","Biology: plants, ecology and environment"]],
+["Economy & current affairs",["Basic economic terms: GDP, inflation, fiscal and monetary policy","Banking, RBI, budget, taxation and financial inclusion","Indian agriculture, industry and infrastructure","Environment, biodiversity and climate change","Defence exercises, organisations and important appointments","Science & technology, space and major developments","National and international events; awards, sports and reports"]]
+],
+"Elementary Mathematics":[
+["Arithmetic",["Number system, divisibility and simplification","HCF and LCM","Fractions, decimals and surds","Ratio and proportion","Percentages","Profit, loss and discount","Simple and compound interest","Time and work; pipes and cisterns","Time, speed and distance; trains and boats","Averages and mixture / alligation"]],
+["Algebra",["Basic operations and factorisation","Remainder theorem and simple identities","Linear equations in one and two variables","Quadratic equations","Sets and Venn diagrams","Indices and laws of exponents"]],
+["Geometry",["Lines and angles","Triangles: congruence, similarity and centres","Properties of quadrilaterals and polygons","Circles: chords, tangents and angles","Loci and basic constructions"]],
+["Mensuration",["Perimeter and area of 2D figures","Area of triangle, quadrilateral and circle","Surface area and volume of cube and cuboid","Cylinder, cone and sphere"]],
+["Trigonometry",["Trigonometric ratios and standard angles","Trigonometric identities","Heights and distances","Complementary angles"]],
+["Statistics",["Collection and tabulation of data","Bar charts, histograms and pie charts","Measures of central tendency: mean, median and mode"]]
+]};
+const tests={
+english:[
+["Choose the correct sentence.",["He do not know the answer.","He does not know the answer.","He does not knows the answer.","He don't knows the answer."],1,"With singular third-person subject 'he', use 'does not' + base verb."],
+["Choose the synonym of 'Abundant'.",["Scarce","Plentiful","Tiny","Rare"],1,"Abundant means plentiful or available in large quantity."],
+["Choose the antonym of 'Expand'.",["Enlarge","Extend","Contract","Increase"],2,"Contract means to become smaller; it is the opposite of expand."],
+["Fill in: She is good ___ mathematics.",["in","at","on","for"],1,"The usual expression is 'good at' a subject or activity."],
+["Choose the correctly spelt word.",["Accomodation","Acommodation","Accommodation","Acomodation"],2,"Accommodation has double c and double m."],
+["'Once in a blue moon' means:",["Every day","Very rarely","At night","Very quickly"],1,"The idiom means something that happens very rarely."],
+["Change to passive: 'The officer praised the cadet.'",["The cadet praised the officer.","The cadet was praised by the officer.","The cadet is praised the officer.","The officer was praised."],1,"Simple past passive: was/were + past participle."],
+["Choose the correct article: He is ___ honest man.",["a","an","the","no article"],1,"'Honest' begins with a vowel sound, so use 'an'."],
+["Choose the correct word: The new rule will ___ everyone.",["effect","affect","effects","affected"],1,"Affect is generally the verb meaning to influence."],
+["Choose the best completion: Neither of the boys ___ present.",["are","were","is","have"],2,"'Neither' is treated as singular in this construction."]
+],
+gk:[
+["The Preamble declares India to be a:",["Monarchy","Sovereign Socialist Secular Democratic Republic","Confederation","Military state"],1,"These are the constitutional descriptions in the Preamble."],
+["Fundamental Rights are contained in which part of the Constitution?",["Part I","Part II","Part III","Part IV"],2,"Part III (Articles 12–35) deals with Fundamental Rights."],
+["The Tropic of Cancer passes through how many Indian states?",["6","7","8","9"],2,"It passes through eight states in India."],
+["The Battle of Plassey was fought in:",["1526","1757","1764","1857"],1,"The Battle of Plassey took place in 1757."],
+["Which is the largest planet in the Solar System?",["Earth","Saturn","Jupiter","Neptune"],2,"Jupiter is the largest planet."],
+["The SI unit of electric current is:",["Volt","Ohm","Ampere","Watt"],2,"Electric current is measured in amperes."],
+["Who appoints the Governor of an Indian state?",["Chief Minister","President","Prime Minister alone","Chief Justice"],1,"The President appoints the Governor under Article 155."],
+["Which gas is most associated with human-caused global warming by volume of emissions?",["Oxygen","Carbon dioxide","Helium","Neon"],1,"Carbon dioxide is the major long-lived greenhouse gas from fossil-fuel use."],
+["The Reserve Bank of India began operations in:",["1935","1947","1950","1969"],0,"RBI commenced operations on 1 April 1935."],
+["The headquarters of the United Nations is in:",["Geneva","Paris","New York","Vienna"],2,"The UN headquarters is in New York City."]
+],
+maths:[
+["What is 15% of 240?",["24","30","36","40"],2,"0.15 × 240 = 36."],
+["HCF of 36 and 48 is:",["6","8","12","16"],2,"12 is the greatest number dividing both 36 and 48."],
+["If x + 7 = 19, x equals:",["10","11","12","13"],2,"Subtract 7 from both sides: x = 12."],
+["A product bought for ₹800 is sold for ₹920. Profit percent is:",["10%","12%","15%","20%"],2,"Profit = 120; (120/800) × 100 = 15%."],
+["Average of 8, 10, 12 and 14 is:",["10","11","12","13"],1,"Sum 44 divided by 4 gives 11."],
+["A train travels 150 km in 3 hours. Its speed is:",["30 km/h","40 km/h","50 km/h","60 km/h"],2,"Speed = distance/time = 150/3 = 50 km/h."],
+["If 6 workers finish a job in 10 days, 3 workers (same rate) take:",["5 days","10 days","15 days","20 days"],3,"Total work is 60 worker-days; 60/3 = 20 days."],
+["The sum of angles in a triangle is:",["90°","180°","270°","360°"],1,"The interior angles of a Euclidean triangle sum to 180°."],
+["Area of a circle of radius 7 cm (π = 22/7) is:",["44 cm²","77 cm²","154 cm²","308 cm²"],2,"Area = πr² = 22/7 × 49 = 154 cm²."],
+["sin 30° equals:",["0","1/2","√3/2","1"],1,"The standard trigonometric value of sin 30° is 1/2."]
+]};
+let activeQuestions=[], activeTitle="";
+const key="cds2727_";
+function get(k,d){try{return JSON.parse(localStorage.getItem(key+k))??d}catch{return d}}
+function put(k,v){localStorage.setItem(key+k,JSON.stringify(v))}
+function showTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderSyllabus(){let area=document.getElementById("syllabusArea"),done=get("topics",{}),all=0,checked=0;area.innerHTML="";
+Object.entries(syllabus).forEach(([subject,groups])=>{let card=document.createElement("div");card.className="card";let h=document.createElement("h2");h.textContent=subject;card.append(h);
+groups.forEach(([group,topics])=>{let d=document.createElement("details");let s=document.createElement("summary");s.textContent=group+" · "+topics.filter(t=>done[subject+"|"+t]).length+"/"+topics.length;d.append(s);topics.forEach(t=>{all++;if(done[subject+"|"+t])checked++;let div=document.createElement("div");div.className="topic";let cb=document.createElement("input");cb.type="checkbox";cb.checked=!!done[subject+"|"+t];cb.onchange=()=>{let v=get("topics",{});v[subject+"|"+t]=cb.checked;put("topics",v);renderSyllabus();};let lab=document.createElement("label");lab.textContent=t;div.append(cb,lab);d.append(div)});card.append(d)});area.append(card)});
+document.getElementById("topiccount").textContent=checked+" / "+all+" completed";let pct=Math.round(checked/all*100);document.getElementById("overall").textContent=pct+"%";document.getElementById("overallbar").style.width=pct+"%";
+["English","General Knowledge","Elementary Mathematics"].forEach((sub,i)=>{let n=syllabus[sub].flatMap(g=>g[1]),c=n.filter(t=>done[sub+"|"+t]).length,p=Math.round(c/n.length*100),id=["eng","gk","math"][i];document.getElementById(id+"stat").textContent=p+"%";document.getElementById(id+"bar").style.width=p+"%";});
+}
+function clearTopics(){if(confirm("Clear all topic ticks?")){put("topics",{});renderSyllabus()}}
+function startTest(){let type=document.getElementById("testSelect").value;activeQuestions=type==="mixed"?[...tests.english,...tests.gk,...tests.maths]:tests[type];activeTitle=type;let area=document.getElementById("quizArea");area.innerHTML="<h3>"+(type==="mixed"?"Mixed mini mock":type.toUpperCase()+" practice")+" · "+activeQuestions.length+" questions</h3><form id='quizForm'></form>";let f=document.getElementById("quizForm");
+activeQuestions.forEach((q,i)=>{let d=document.createElement("div");d.className="q";let p=document.createElement("p");p.innerHTML="<b>Q"+(i+1)+".</b> "+q[0];d.append(p);q[1].forEach((opt,j)=>{let lab=document.createElement("label");lab.className="opt";lab.innerHTML="<input type='radio' name='q"+i+"' value='"+j+"'> "+String.fromCharCode(65+j)+". "+opt;d.append(lab)});f.append(d)});
+let btn=document.createElement("button");btn.type="button";btn.className="btn primary";btn.textContent="Submit test";btn.onclick=gradeTest;f.append(btn);
+}
+function gradeTest(){let f=document.getElementById("quizForm"),correct=0,wrong=0,un=0,review="";activeQuestions.forEach((q,i)=>{let sel=f.querySelector("input[name=q"+i+"]:checked"),ans=sel?Number(sel.value):-1;if(ans===q[2])correct++;else if(ans===-1)un++;else wrong++;review+="<div class='q'><b>Q"+(i+1)+": "+(ans===q[2]?"Correct":ans===-1?"Not attempted":"Incorrect")+"</b><p>Answer: "+String.fromCharCode(65+q[2])+". "+q[1][q[2]]+"</p><p class='muted small'>"+q[3]+"</p></div>"});
+let score=correct-wrong/3,percent=(score/activeQuestions.length*100).toFixed(1);let box=document.createElement("div");box.className="result";box.innerHTML="<h3>Result</h3><b>"+score.toFixed(2)+" / "+activeQuestions.length+" marks</b><p>Correct: "+correct+" · Incorrect: "+wrong+" · Unattempted: "+un+"</p><p>Net percentage: "+percent+"%</p><p class='small'>Practice scoring: +1 for correct, −⅓ for incorrect, 0 for unattempted. This is a learning estimate; confirm the official marking scheme in the notification.</p><h3>Answer review</h3>"+review;f.append(box);box.scrollIntoView({behavior:"smooth",block:"start"});}
+const today=new Date();document.getElementById("noteDate").value=today.toISOString().slice(0,10);
+function saveNotes(){put("notes_"+document.getElementById("noteDate").value,document.getElementById("notesText").value);document.getElementById("noteStatus").textContent="Notes saved in this browser."}
+function saveErrors(){put("errors",document.getElementById("errorText").value);document.getElementById("noteStatus").textContent="Error log saved."}
+function exportBackup(){let data={topics:get("topics",{}),errors:get("errors",""),notes:{}};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith(key+"notes_"))data.notes[k]=get(k,"")}let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="CDS_2027_study_backup.json";a.click();URL.revokeObjectURL(a.href)}
+function loadSaved(){document.getElementById("errorText").value=get("errors","");document.getElementById("notesText").value=get("notes_"+document.getElementById("noteDate").value,"");}
+let missions=["Complete 5 focused study sessions","Finish one English topic and 50 questions","Revise one GK unit and make short notes","Complete one Maths topic and 40 questions","Attempt one sectional test or mixed mock","Analyse mistakes and revisit weak areas","Plan next week's targets"];
+document.getElementById("weeklyChecks").innerHTML=missions.map((m,i)=>"<div class='topic'><input type='checkbox' id='m"+i+"'><label for='m"+i+"'>"+m+"</label></div>").join("");
+let savedM=get("missions",[]);savedM.forEach(i=>{let el=document.getElementById("m"+i);if(el)el.checked=true});missions.forEach((m,i)=>document.getElementById("m"+i).onchange=()=>{let arr=missions.map((_,j)=>document.getElementById("m"+j).checked?j:null).filter(x=>x!==null);put("missions",arr)});
+renderSyllabus();loadSaved();
+
+const interviewQuestions={
+personal:[
+"Tell me about yourself, including your education, interests and one experience that shaped you.",
+"What are your strongest qualities? Give a real example for each.",
+"What is one weakness you are actively working to improve?",
+"Describe a failure or setback. What did you learn and what did you change?",
+"Why do you want to join the Indian Armed Forces as an officer?",
+"What do you know about the responsibilities and lifestyle of an officer?",
+"Tell me about your family, your role at home and what you have learnt from them.",
+"How do you manage academics, responsibilities and time pressure?"
+],
+ssb:[
+"Describe a situation where you took initiative without being asked.",
+"Tell me about a time you worked with a team whose members disagreed.",
+"How would your friends describe your leadership style? Give an example.",
+"What have you done recently to improve your physical fitness and discipline?",
+"Describe a decision you made with limited information. What was the outcome?",
+"What does integrity mean to you when nobody is watching?",
+"How do you respond when a teammate makes a mistake?",
+"What current national or international issue have you followed, and what is your balanced view?"
+],
+situational:[
+"Your team is behind schedule and one member is not contributing. What would you do?",
+"You notice a safety issue during a group activity, but raising it may delay the task. How do you respond?",
+"You are given two urgent tasks by different seniors. How would you clarify priorities and act?",
+"A friend asks you to hide a mistake that could affect the team. What would you do?",
+"During a group task, your idea is rejected. How would you respond and contribute?"
+],
+rapid:[
+"Name three habits you want to build.",
+"What is one recent book, article or topic you explored?",
+"Which responsibility do you handle consistently?",
+"What do you do when you feel stressed?",
+"Name a person you admire and explain why in one minute.",
+"What is one goal you will complete in the next 30 days?"
+]};
+let qIndex=0, cameraStream=null, speechRecognition=null, listening=false;
+function currentInterviewList(){return interviewQuestions[document.getElementById("interviewMode").value]||interviewQuestions.personal}
+function updateInterviewQuestion(){let list=currentInterviewList();qIndex=Math.min(qIndex,list.length-1);document.getElementById("interviewQuestion").textContent=list[qIndex];document.getElementById("questionCount").textContent="QUESTION "+(qIndex+1)+" / "+list.length;document.getElementById("coachFeedback").textContent="Your feedback will appear here."}
+document.getElementById("interviewMode").addEventListener("change",()=>{qIndex=0;updateInterviewQuestion()});
+function nextInterviewQuestion(){let list=currentInterviewList();qIndex=(qIndex+1)%list.length;document.getElementById("answerText").value="";updateInterviewQuestion()}
+function repeatQuestion(){let msg=document.getElementById("interviewQuestion").textContent;if("speechSynthesis" in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(msg);u.rate=.94;speechSynthesis.speak(u)}else document.getElementById("deviceStatus").textContent="Speech playback is not supported here; read the question on screen."}
+async function toggleCamera(){let status=document.getElementById("deviceStatus"),video=document.getElementById("camPreview");if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;video.srcObject=null;video.style.display="none";document.getElementById("cameraBtn").textContent="Enable camera";status.textContent="Camera stopped.";return}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});video.srcObject=cameraStream;video.style.display="block";document.getElementById("cameraBtn").textContent="Turn camera off";status.textContent="Camera preview is active in this page."; }catch(e){status.textContent="Camera unavailable or permission denied. Check browser site permissions, then try again."}}
+async function toggleMic(){let status=document.getElementById("deviceStatus");if(!navigator.mediaDevices?.getUserMedia){status.textContent="This browser does not expose microphone permissions here. Try a recent Chrome or Edge version.";return}try{let s=await navigator.mediaDevices.getUserMedia({audio:true,video:false});s.getTracks().forEach(t=>t.stop());status.textContent="Microphone permission granted. Start speaking to use speech-to-text.";document.getElementById("micBtn").textContent="Microphone permitted";}catch(e){status.textContent="Microphone permission denied or unavailable. You can still type your answer."}}
+function stopDevices(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}let v=document.getElementById("camPreview");v.srcObject=null;v.style.display="none";document.getElementById("cameraBtn").textContent="Enable camera";if(speechRecognition&&listening){try{speechRecognition.stop()}catch(e){}}document.getElementById("deviceStatus").textContent="Camera and speech capture stopped."}
+function toggleListening(){if(listening){try{speechRecognition.stop()}catch(e){}return}let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById("speechState").textContent="Not supported";document.getElementById("deviceStatus").textContent="Speech recognition is not supported in this browser. Type your answer instead.";return}
+speechRecognition=new SR();speechRecognition.lang="en-IN";speechRecognition.continuous=true;speechRecognition.interimResults=true;speechRecognition.onstart=()=>{listening=true;document.getElementById("speechState").textContent="Listening";document.getElementById("listenBtn").textContent="Stop speaking"};speechRecognition.onresult=e=>{let finalText="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+" ";else interim+=t}let box=document.getElementById("answerText");if(finalText)box.value=(box.value+" "+finalText).trim();document.getElementById("speechState").textContent=interim?"Hearing you…":"Listening"};speechRecognition.onerror=e=>{document.getElementById("deviceStatus").textContent="Speech recognition issue: "+e.error+". You can type your answer.";};speechRecognition.onend=()=>{listening=false;document.getElementById("speechState").textContent="Not listening";document.getElementById("listenBtn").textContent="Start speaking"};try{speechRecognition.start()}catch(e){document.getElementById("deviceStatus").textContent="Could not start speech recognition. Try again or type your answer."}}
+function clearAnswer(){document.getElementById("answerText").value="";document.getElementById("coachFeedback").textContent="Answer cleared."}
+function reviewAnswer(){let text=document.getElementById("answerText").value.trim(),box=document.getElementById("coachFeedback");if(!text){box.textContent="Add or speak an answer first, then ask for a review.";return}let words=text.split(/\s+/).filter(Boolean),sentences=text.split(/[.!?]+/).filter(x=>x.trim()).length,hasExample=/for example|for instance|when i|once i|during|because/i.test(text),hasReflection=/learned|realised|improved|next time|therefore|as a result/i.test(text),hasStructure=/first|second|finally|because|so that/i.test(text);let tips=[];if(words.length<45)tips.push("Develop the answer with a specific example and outcome.");else if(words.length>190)tips.push("Try to make it more concise; keep only relevant details.");else tips.push("Good practice length. Keep the delivery natural, not memorised.");if(!hasExample)tips.push("Add a genuine example from college, home, sport or a project.");if(!hasReflection)tips.push("Finish with what you learnt or what you would improve.");if(!hasStructure)tips.push("Use a simple flow: context → action → result → learning.");if(sentences<2)tips.push("Use complete sentences and explain your reasoning.");box.innerHTML="<b>"+words.length+" words · "+sentences+" sentences</b><ul>"+tips.map(t=>"<li>"+t+"</li>").join("")+"</ul><span class='small muted'>Automated writing cues only—not an AI judgement of your spoken delivery or officer potential.</span>"}
+
+
+// Adaptive SSB-style interview flow. Runs locally; no answer is sent to a server.
+const fullInterview=[
+{phase:"Personal background",q:"Take me through your journey so far. What experiences have shaped the person you are today?"},
+{phase:"Motivation & service",q:"Why do you want to become an officer in the Indian Armed Forces, and what have you done to understand the commitment involved?"},
+{phase:"Education & initiative",q:"Tell me about a project, academic challenge or responsibility where you took ownership. What exactly was your contribution?"},
+{phase:"Teamwork & leadership",q:"Describe a disagreement in a team. How did you handle it, and what was the outcome?"},
+{phase:"Decision-making",q:"You have limited time, incomplete information and a team waiting for direction. How would you decide what to do first?"},
+{phase:"Self-awareness",q:"What is a weakness you have genuinely worked on? Give evidence that you are improving."},
+{phase:"Awareness",q:"Choose a recent national or international issue relevant to India. Explain the issue, its implications and your balanced view."},
+{phase:"Resilience",q:"Describe a setback that tested you. What did you do immediately, and what changed afterwards?"},
+{phase:"Closing",q:"If you are not recommended this time, what will you learn from the experience and what will you do next?"}
+];
+let fullIndex=0, adaptiveMode=false, transcript=[];
+function addTranscript(role,txt){transcript.push({role,text:txt});let el=document.getElementById("interviewTranscript");el.innerHTML=transcript.map(x=>"<p><b>"+x.role+":</b> "+escapeInterviewText(x.text)+"</p>").join("");el.scrollTop=el.scrollHeight}
+function escapeInterviewText(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function beginFullSession(){adaptiveMode=true;fullIndex=0;fullInterview.forEach(q=>q.probed=false);transcript=[];document.getElementById("answerText").value="";document.getElementById("interviewMode").value="full";document.getElementById("interviewQuestion").textContent=fullInterview[0].q;document.getElementById("questionCount").textContent="FULL INTERVIEW · 1 / "+fullInterview.length;document.getElementById("sessionPhase").textContent=fullInterview[0].phase.toUpperCase();document.getElementById("sessionProgress").style.width="0%";document.getElementById("adaptivePrompt").textContent="The interview has started. Answer as you would in front of an interviewing officer; be honest and specific.";document.getElementById("interviewTranscript").textContent="Session started. Your answers will be recorded here.";addTranscript("Interviewer",fullInterview[0].q)}
+function adaptiveProbe(answer){let words=answer.trim().split(/\s+/).filter(Boolean),lower=answer.toLowerCase(),hasExample=/for example|for instance|when i|once i|during|in my|i was responsible/i.test(lower),hasOutcome=/result|outcome|achieved|completed|improved|led to|after that|as a result/i.test(lower),hasReflection=/learned|realised|realized|next time|would change|improved|understood/i.test(lower),hasAction=/i (decided|planned|organised|organized|coordinated|asked|created|analysed|analyzed|helped|led|took|spoke|prioritised|prioritized)/i.test(answer);
+if(words.length<28)return "That answer is quite brief. Give me a specific example: what was the situation, what did YOU personally do, and what happened?";
+if(!hasExample)return "You have made a general point. Can you support it with one real incident from college, a project, sport, home or another responsibility?";
+if(!hasAction)return "I hear the situation, but your personal contribution is not clear. What actions did you take yourself, step by step?";
+if(!hasOutcome)return "What was the actual result? How do you know your action made a difference?";
+if(!hasReflection)return "Looking back, what did this teach you, and what would you do differently next time?";
+return "Thank you. Let me challenge that a little: what was the most difficult part of your decision, what alternative did you consider, and why did you choose this approach?";
+}
+function submitAdaptiveAnswer(){let answer=document.getElementById("answerText").value.trim();if(!adaptiveMode){document.getElementById("adaptivePrompt").textContent="Start the full practice interview first, or use Review my answer for a standalone response check.";return}if(!answer){document.getElementById("adaptivePrompt").textContent="I need your answer before I can ask a meaningful follow-up. Speak or type your response.";return}
+let q=fullInterview[fullIndex];addTranscript("Candidate",answer);document.getElementById("answerText").value="";
+if(q.probed){q.probed=false;document.getElementById("coachFeedback").textContent="Follow-up response recorded. Moving to the next interview area.";advanceFullQuestion();return}
+let follow=adaptiveProbe(answer);addTranscript("Interviewer follow-up",follow);document.getElementById("adaptivePrompt").textContent="Follow-up probe: "+follow;document.getElementById("coachFeedback").textContent="Follow-up generated. Answer it in the response box, then press Submit answer & get follow-up again.";
+q.probed=true;document.getElementById("interviewQuestion").textContent="Follow-up: "+follow;document.getElementById("questionCount").textContent="FOLLOW-UP · "+(fullIndex+1)+" / "+fullInterview.length;
+}
+function advanceFullQuestion(){fullIndex++;if(fullIndex>=fullInterview.length){finishAdaptiveSession();return}let q=fullInterview[fullIndex];document.getElementById("interviewQuestion").textContent=q.q;document.getElementById("questionCount").textContent="FULL INTERVIEW · "+(fullIndex+1)+" / "+fullInterview.length;document.getElementById("sessionPhase").textContent=q.phase.toUpperCase();document.getElementById("sessionProgress").style.width=(fullIndex/fullInterview.length*100)+"%";addTranscript("Interviewer",q.q);document.getElementById("adaptivePrompt").textContent="Next topic: "+q.phase+". Answer with a clear example and your own contribution."}
+function skipAdaptiveQuestion(){if(!adaptiveMode){document.getElementById("adaptivePrompt").textContent="Begin the full practice interview first.";return}addTranscript("Candidate","[Skipped]");fullInterview[fullIndex].probed=false;advanceFullQuestion()}
+function finishAdaptiveSession(){if(adaptiveMode)addTranscript("System","Practice session finished. Review your examples, actions, outcomes and learning points.");adaptiveMode=false;document.getElementById("sessionPhase").textContent="SESSION COMPLETE";document.getElementById("sessionProgress").style.width="100%";document.getElementById("adaptivePrompt").textContent="Session complete. Review the transcript and note two strengths and two improvements. This simulator does not provide an SSB recommendation prediction."}
+function clearInterviewSession(){transcript=[];document.getElementById("interviewTranscript").textContent="Transcript cleared.";document.getElementById("adaptivePrompt").textContent="Transcript cleared. Begin a new session whenever you're ready.";adaptiveMode=false;fullInterview.forEach(q=>q.probed=false)}
+function copyInterviewPrompt(){let body=transcript.map(x=>x.role+": "+x.text).join("\n\n");let prompt="Act as a rigorous but fair SSB personal interview practice coach. Continue this interview conversationally, one question at a time. Ask relevant follow-ups based on my answers, challenge vague claims respectfully, and assess clarity, ownership, evidence, judgement and reflection. Do not invent facts or claim to predict selection. Give concise feedback after each answer.\n\nTranscript so far:\n"+(body||"No answers recorded yet.");if(navigator.clipboard?.writeText){navigator.clipboard.writeText(prompt).then(()=>document.getElementById("adaptivePrompt").textContent="Interview transcript and continuation prompt copied. Paste it into ChatGPT to continue with a generative AI interviewer.").catch(()=>window.prompt("Copy this prompt:",prompt))}else window.prompt("Copy this prompt:",prompt)}
+updateInterviewQuestion();
+</script></body></html>

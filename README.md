@@ -1,14 +1,23 @@
-# CDS-STUDY-COMMAND-CENTRE
-**CDS  Study Command Centre**  A personal CDS preparation platform built using HTML.
+# CDS 2 2027 Study Command Centre
 
-A personal CDS preparation platform built using HTML, CSS and JavaScript.
+A standalone study dashboard for CDS 2 2027 preparation.
 
-**Features**
-- Daily and weekly study planner
-- Subject-wise syllabus tracker
-- English, General Knowledge and Mathematics mock tests
-- Study resources and previous-year papers
-- Personal notes and error log
-- SSB-style interview practice simulator
+## Live site
 
-**Tech Stack:** HTML | CSS | JavaScript | Local Storage
+After enabling GitHub Pages, the site will be available at:
+`https://YOUR-USERNAME.github.io/cds-2-2027-study-command-centre/`
+
+## Deploy
+
+1. Create a public GitHub repository named `cds-2-2027-study-command-centre`.
+2. Upload `index.html` and `README.md` to the repository root.
+3. Open **Settings → Pages**.
+4. Under **Build and deployment**, choose **Deploy from a branch**.
+5. Select branch **main** and folder **/(root)**, then save.
+6. Wait for the Pages deployment to finish.
+
+## Notes
+
+- This is a static, client-side website. Progress and notes are stored in the browser's local storage on that device/browser.
+- Do not store passwords, API keys, or private information in this public repository or website.
+- The SSB-style interviewer is an offline branching practice simulator, not a live AI model.
